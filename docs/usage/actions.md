@@ -59,3 +59,18 @@ Main benefits to using the decorator:
 - injects items defined in schema as function args
 - allows you to define long or complex schemas and helptexts without cluttering up code and/or affecting readability
 - neater and easier to maintain than having to list out all of the actions you want to load
+
+## Accessing the original input
+
+The action wrapper supplies `context`, `data_dict` (validated input) and
+`original_data_dict` (a copy of the input before validation) when you declare
+these parameters by name. You can give them defaults or make them keyword-only.
+
+```python
+@action(schema, helptext)
+def example_action(parameter_1, original_data_dict=None):
+    return original_data_dict['parameter_1']
+```
+
+When CKAN calls this action, `parameter_1` contains the validated value and
+`original_data_dict['parameter_1']` contains the value supplied by the caller.

@@ -96,10 +96,9 @@ def wrap_action_function(action_name, function):
           action function definition.
         - Injection of the `context`, `data_dict` and `original_data_dict` variables
           through their inclusion in the action function definition. The
-          original_data_dict is a copy of the dict_dict before it is passed to the
-          validate function and therefore provides direct access to exactly what was
-          passed when the action was called. To specify these parameters you must
-          include them as args, not kwargs.
+          original_data_dict is a copy of the data_dict before validation. These
+          parameters are injected by name even if they have defaults or are
+          keyword-only.
         - automatic validation using the schema provided with the action function
         - automatic access check
         - attachment of doc which lives separately to the action function, this keeps
@@ -124,15 +123,14 @@ def wrap_action_function(action_name, function):
         required_args = arg_spec.args
         optional_args = {}
 
-    # use the action function definition to determine which variables the developer
-    # wants injected
+    # Reserved parameters come from the wrapper, even when they have defaults.
     to_inject = []
     for param in ['context', 'data_dict', 'original_data_dict']:
-        if param in required_args:
-            # make sure the param is removed from the required args otherwise when the
-            # action is run we'll attempt to access it from the data_dict...
-            required_args.remove(param)
+        if param in arg_spec.args or param in arg_spec.kwonlyargs:
             to_inject.append(param)
+            if param in required_args:
+                required_args.remove(param)
+            optional_args.pop(param, None)
 
     def action_function(context, data_dict, **kw):
         original_data_dict = copy.deepcopy(data_dict)
